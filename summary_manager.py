@@ -51,9 +51,7 @@ _pending_new_once: bool = False
 # user 消息、UI 不显示），不进 _synthetic_ids、不打 tag，随正常驱逐消失，
 # 只标最近一次边界。
 BOUNDARY_MARKER_TEXT = (
-    "[系统提示：压缩边界] 上方为压缩前保留的近期回合——它们运行时拥有全量上下文"
-    "（含下方摘要所归档的更早内容），并非基于摘要跑出的；"
-    "下方为压缩后新回合，需经摘要/召回才能看到上方更早内容。"
+    "[系统提示：上下文压缩已完成] 更早轮次为压缩时保留的近期回合。"
 )
 
 
@@ -219,10 +217,10 @@ class CustomScrollManager(ScrollContextManager):
             super()._rebuild_context(agent, tail)
             return
         self._compactor_marker_pending = False
-        # marker 追加到 tail 末尾（保留轮之后）：上方=压缩前保留轮（运行时拥有
-        # 全量上下文），下方=压缩后新回合（下一轮 user 消息落在此后）。不用
-        # _active_turn_tail 切分——单轮会话里唯一那轮既是保留轮又是 active
-        # turn，按 active turn 前插会把 marker 挤到最前、语义反掉。
+        # marker 追加到 tail 末尾（保留轮之后）：文案标明压缩已完成，指出
+        # 更早轮次为压缩时保留的近期回合。不用 _active_turn_tail 切分——
+        # 单轮会话里唯一那轮既是保留轮又是 active turn，按 active turn 前插
+        # 会把 marker 挤到最前、语义反掉。
         marker = self._build_boundary_marker()
         tail = [*tail, marker]
         super()._rebuild_context(agent, tail)

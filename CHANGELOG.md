@@ -1,3 +1,9 @@
+## v0.2.6（2026-12-20）
+
+- 压缩边界 marker 文案简化为 `[系统提示：上下文压缩已完成] 更早轮次为压缩时保留的近期回合。`，移除旧的「上方/下方」说明，保留 HintBlock / UI 隐藏机制不变
+- 适配宿主 v2.3.1：load_state 无 index 键时也用 `_session_id` / `_agent_id` 重建 EvictionIndex，补齐 3 个 `__new__` 测试夹具并更新过期 docstring
+- 清理 marker 位置注释里的旧语义描述；plugin.json 版本号 0.2.5 → 0.2.6
+
 # CHANGELOG
 
 ## v0.2.5（2026-11-23）

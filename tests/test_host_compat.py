@@ -282,12 +282,16 @@ class TestCustomScrollManager:
     def test_load_state_rebuilds_free_text_summary(self, pkg):
         """真调 load_state override（复审 M-2：原测试假覆盖已重写）。
 
-        super().load_state 对不含 index 键的 dict 全程容错（manager.py
-        2315-2367：各键 data.get 默认值，index 分支 if "index" in data
-        不触发）——最小属性集即可跑通 override 的 free_text 分支。
+        super().load_state 各键走 data.get 默认值；宿主 v2.3.1（903d64b1）
+        起无 index 键也会用实例的 _session_id/_agent_id 新建 EvictionIndex，
+        所以 __new__ 夹具补上这两个属性即可跑通 override 的 free_text 分支。
         """
         cls = summary_manager.CustomScrollManager
         manager = cls.__new__(cls)
+        # 宿主 v2.3.1（903d64b1）load_state 无 index 键时也新建 EvictionIndex，
+        # 会读这两个实例属性；__new__ 夹具必须补齐，否则 super() 提前抛错。
+        manager._session_id = "test-session"
+        manager._agent_id = "default"
         manager._continuation_summary = None
         manager._summary_update_failed = False
 
@@ -303,6 +307,10 @@ class TestCustomScrollManager:
         降级，与宿主对无效 dict 行为一致）+ 不崩。"""
         cls = summary_manager.CustomScrollManager
         manager = cls.__new__(cls)
+        # 宿主 v2.3.1（903d64b1）load_state 无 index 键时也新建 EvictionIndex，
+        # 会读这两个实例属性；__new__ 夹具必须补齐，否则 super() 提前抛错。
+        manager._session_id = "test-session"
+        manager._agent_id = "default"
         manager._continuation_summary = None
         manager._summary_update_failed = False
 
@@ -316,6 +324,9 @@ class TestCustomScrollManager:
         """结构化 v1 dict（宿主旧会话）→ 走 super() 原路径，override 不碰。"""
         cls = summary_manager.CustomScrollManager
         manager = cls.__new__(cls)
+        # 宿主 v2.3.1 起 load_state 无 index 键时也重建 EvictionIndex
+        manager._session_id = "test-session"
+        manager._agent_id = "default"
         marker = object()  # 哨兵：super() 是否赋值由宿主逻辑决定
         manager._continuation_summary = marker
 

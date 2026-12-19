@@ -135,6 +135,10 @@ def test_marker_is_hintblock_assistantmsg_not_synthetic():
     # content 是 HintBlock（formatter 转 user 消息 / history converter 跳过）
     assert len(marker.content) == 1 and isinstance(marker.content[0], HintBlock)
     assert marker.content[0].hint == BOUNDARY_MARKER_TEXT
+    # 文案锁定：系统提示前缀 + 压缩已完成 + 保留轮说明（简短版）
+    assert marker.content[0].hint == (
+        "[系统提示：上下文压缩已完成] 更早轮次为压缩时保留的近期回合。"
+    )
     # 不进 _synthetic_ids（无特殊对待）
     assert (
         getattr(marker, "id", None) not in mgr._synthetic_ids
